@@ -1,0 +1,380 @@
+{
+  "info": {
+    "name": "Мөнхбаярын Энхбаяр — JSONPlaceholder API",
+    "_postman_id": "fcsa311-lab14-collection",
+    "description": "FCSA311 Бие даалт 14 — JSONPlaceholder API тест collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "{{baseUrl}}"
+    }
+  ],
+  "item": [
+    {
+      "name": "Users",
+      "description": "Хэрэглэгчидтэй холбоотой бүх request-ууд",
+      "item": [
+        {
+          "name": "Happy GET — Get all users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response < 2s\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Body is array\", () => {",
+                  "    const d = pm.response.json();",
+                  "    pm.expect(d).to.be.an(\"array\");",
+                  "    pm.expect(d.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Each user has id and email\", () => {",
+                  "    const d = pm.response.json();",
+                  "    d.forEach(user => {",
+                  "        pm.expect(user).to.have.property(\"id\");",
+                  "        pm.expect(user).to.have.property(\"email\");",
+                  "        pm.expect(user.email).to.match(/@/);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type is JSON\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Бүх хэрэглэгчдийн жагсаалт авах"
+          }
+        },
+        {
+          "name": "GET by id — Get user 1",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"userId\", 1);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response < 1s\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "",
+                  "pm.test(\"Schema valid\", () => {",
+                  "    const d = pm.response.json();",
+                  "    pm.expect(d).to.have.property(\"id\");",
+                  "    pm.expect(d).to.have.property(\"name\");",
+                  "    pm.expect(d).to.have.property(\"email\");",
+                  "    pm.expect(d.id).to.be.a(\"number\");",
+                  "    pm.expect(d.email).to.be.a(\"string\").and.match(/@/);",
+                  "});",
+                  "",
+                  "pm.test(\"ID matches requested\", () => {",
+                  "    const d = pm.response.json();",
+                  "    pm.expect(d.id).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type is JSON\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.environment.set(\"userId\", json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "ID-р хэрэглэгч авах — chain-д ашиглах userId хадгална"
+          }
+        },
+        {
+          "name": "POST create — Create new user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response < 1s\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "",
+                  "pm.test(\"Created user has id\", () => {",
+                  "    const d = pm.response.json();",
+                  "    pm.expect(d).to.have.property(\"id\");",
+                  "    pm.expect(d.id).to.be.a(\"number\");",
+                  "});",
+                  "",
+                  "pm.test(\"Name matches sent data\", () => {",
+                  "    const d = pm.response.json();",
+                  "    pm.expect(d.name).to.eql(\"Test User\");",
+                  "});",
+                  "",
+                  "pm.test(\"Content-Type is JSON\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"username\": \"testuser\",\n  \"email\": \"test@example.com\",\n  \"phone\": \"1-770-736-8031\",\n  \"website\": \"test.org\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            },
+            "description": "Шинэ хэрэглэгч үүсгэх — 201 буцаах ёстой"
+          }
+        },
+        {
+          "name": "PUT update — Full update user 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response < 1s\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "",
+                  "pm.test(\"Updated name correct\", () => {",
+                  "    const d = pm.response.json();",
+                  "    pm.expect(d.name).to.eql(\"Updated User\");",
+                  "});",
+                  "",
+                  "pm.test(\"Schema valid after update\", () => {",
+                  "    const d = pm.response.json();",
+                  "    pm.expect(d).to.have.property(\"id\");",
+                  "    pm.expect(d).to.have.property(\"email\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"name\": \"Updated User\",\n  \"username\": \"updateduser\",\n  \"email\": \"updated@example.com\",\n  \"phone\": \"1-770-736-8031\",\n  \"website\": \"updated.org\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Хэрэглэгчийг бүрэн шинэчлэх"
+          }
+        },
+        {
+          "name": "PATCH update — Partial update user 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response < 1s\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "",
+                  "pm.test(\"Email updated\", () => {",
+                  "    const d = pm.response.json();",
+                  "    pm.expect(d.email).to.eql(\"patched@example.com\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"patched@example.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Хэрэглэгчийн зөвхөн email-г шинэчлэх"
+          }
+        },
+        {
+          "name": "DELETE — Delete user 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200 or 204\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});",
+                  "",
+                  "pm.test(\"Response < 1s\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "Хэрэглэгч устгах — 200 эсвэл 204 буцаах ёстой"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Errors",
+      "description": "Error case-үүд — 4xx статус шалгах",
+      "item": [
+        {
+          "name": "Error case — GET non-existent user (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response < 1s\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "",
+                  "pm.test(\"Negative: body is empty or error object\", () => {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include(\"name\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "999999"]
+            },
+            "description": "Байхгүй хэрэглэгч авах оролдлого — 404 буцаах ёстой"
+          }
+        },
+        {
+          "name": "Error case — GET invalid endpoint (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Response < 1s\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/invalidendpoint",
+              "host": ["{{baseUrl}}"],
+              "path": ["invalidendpoint"]
+            },
+            "description": "Байхгүй endpoint — 404 буцаах ёстой"
+          }
+        }
+      ]
+    }
+  ]
+}
